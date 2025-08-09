@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>نوژشاپ — فروشگاه لوازم آرایشی و بهداشتی</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet" />
+<style>
+  :root{--brand:#d63384}
+  body{font-family:Tahoma, sans-serif;background:#f7f7fb;margin:0;padding-bottom:100px}
+  header{background:var(--brand);color:#fff;padding:14px 10px;text-align:center}
+  .container-main{max-width:1100px;margin:18px auto;padding:0 12px}
+  .product-img{height:200px;object-fit:cover;border-radius:10px}
+  .thumb{width:72px;height:52px;object-fit:cover;border-radius:6px;margin-left:8px}
+  footer{background:var(--brand);color:#fff;padding:12px 8px;position:fixed;left:0;right:0;bottom:0}
+  .hidden{display:none}
+  .small-muted{color:#666;font-size:.95rem}
+  .card {border-radius:10px}
+  .admin-section {margin-top:18px;padding-top:10px;border-top:1px solid #eee}
+  @media(max-width:700px){ .product-img{height:150px} .thumb{width:56px;height:44px} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 style="margin:0">نوژشاپ</h1>
+  <div style="font-size:.95rem;margin-top:6px">فروشگاه لوازم آرایشی و بهداشتی</div>
+</header>
+
+<div class="container container-main">
+
+  <!-- NAV -->
+  <div class="d-flex justify-content-between align-items-center my-3">
+    <div>
+      <button id="btnHome" class="btn btn-outline-secondary btn-sm">خانه</button>
+      <button id="btnProducts" class="btn btn-outline-secondary btn-sm">محصولات</button>
+      <button id="btnContact" class="btn btn-outline-secondary btn-sm">تماس با ما</button>
+    </div>
+    <div>
+      <button id="btnAdmin" class="btn btn-danger btn-sm">مدیریت</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <section id="homeSection">
+    <div class="text-center mb-3">
+      <h3>خوش آمدی به نوژشاپ</h3>
+      <p class="small-muted">محصولات با کیفیت آرایشی و بهداشتی — برای مدیریت سایت روی "مدیریت" کلیک کن.</p>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="productsSection" class="mb-4">
+    <h4 class="mb-3">محصولات</h4>
+    <div id="productsGrid" class="row g-4"></div>
+  </section>
+
+  <!-- ORDER FORM (inline) -->
+  <section id="orderSection" class="hidden mb-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">فرم ثبت سفارش</h5>
+        <form id="orderForm" class="row g-2">
+          <div class="col-12 col-md-6">
+            <label class="form-label">محصول</label>
+            <input id="orderProduct" class="form-control" readonly />
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">قیمت واحد (تومان)</label>
+            <input id="orderPrice" class="form-control" readonly />
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">تعداد</label>
+            <input id="orderQty" type="number" min="1" value="1" class="form-control" required />
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label">نام و نام خانوادگی</label>
+            <input id="custName" class="form-control" required minlength="3" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label">شماره تماس</label>
+            <input id="custPhone" class="form-control" required pattern="^[0-9]{10,15}$" />
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">آدرس کامل</label>
+            <textarea id="custAddress" class="form-control" rows="2" required minlength="5"></textarea>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label">کد پستی (۱۰ رقم)</label>
+            <input id="custPostal" class="form-control" required pattern="^[0-9]{10}$" />
+          </div>
+
+          <div class="col-12 d-flex gap-2 mt-2">
+            <button type="submit" class="btn btn-success">ثبت سفارش و پرداخت</button>
+            <button type="button" id="btnCancelOrder" class="btn btn-outline-secondary">انصراف</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contactSection" class="hidden mb-4 text-center">
+    <h5>تماس با ما</h5>
+    <p class="small-muted">تلگرام: <a href="https://t.me/noj1385" target="_blank">@noj1385</a></p>
+  </section>
+
+  <!-- ADMIN (separate area) -->
+  <section id="adminSection" class="admin-section">
+    <div id="adminLogin" class="">
+      <h5>ورود مدیریت</h5>
+      <div class="row g-2 align-items-center">
+        <div class="col-8 col-md-6"><input id="adminPass" type="password" class="form-control" placeholder="رمز مدیریت" /></div>
+        <div class="col-4 col-md-2"><button id="adminLoginBtn" class="btn btn-primary">ورود</button></div>
+        <div class="col-12"><p id="adminMsg" class="text-danger"></p></div>
+      </div>
+    </div>
+
+    <div id="adminPanel" class="hidden mt-3">
+      <h5>پنل مدیریت</h5>
+
+      <!-- add product -->
+      <div class="card mb-3">
+        <div class="card-body">
+          <h6>افزودن محصول</h6>
+          <form id="addProductForm" class="row g-2 align-items-end">
+            <div class="col-12 col-md-4"><label class="form-label">نام</label><input id="pName" class="form-control" required/></div>
+            <div class="col-12 col-md-2"><label class="form-label">قیمت (تومان)</label><input id="pPrice" type="number" min="1" class="form-control" required/></div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">عکس (آپلود یا لینک)</label>
+              <input id="pFile" type="file" accept="image/*" class="form-control mb-1" />
+              <input id="pLink" type="url" class="form-control" placeholder="یا لینک مستقیم عکس (اختیاری)" />
+            </div>
+            <div class="col-12 col-md-2"><button class="btn btn-success w-100" id="addProductBtn">افزودن</button></div>
+          </form>
+          <div class="form-text mt-2">اگر فایل انتخاب کنید، از فایل آپلود شده استفاده می‌شود و در Firebase ذخیره می‌شود.</div>
+        </div>
+      </div>
+
+      <!-- products list -->
+      <div class="card mb-3">
+        <div class="card-body">
+          <h6>محصولات (ویرایش / حذف)</h6>
+          <ul id="adminProducts" class="list-group list-group-flush"></ul>
+        </div>
+      </div>
+
+      <!-- orders list -->
+      <div class="card mb-3">
+        <div class="card-body">
+          <h6>سفارشات ثبت‌شده</h6>
+          <ul id="adminOrders" class="list-group list-group-flush"></ul>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button id="adminLogout" class="btn btn-secondary">خروج</button>
+        <button id="resetDefaults" class="btn btn-outline-danger">بارگذاری محصولات پیش‌فرض</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="container container-main d-flex justify-content-center align-items-center gap-3 flex-wrap">
+    <img src="https://trustseal.enamad.ir/logo.aspx?id=124674&amp;Code=e5LfFkIfiWLnlq2FrP01" alt="نماد" style="height:44px"/>
+    <div>© ۲۰۲۵ نوژشاپ — تمامی حقوق محفوظ است</div>
+  </div>
+</footer>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, doc, deleteDoc, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+  import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-storage.js";
+
+  // تنظیمات Firebase (کد پروژه خودت رو اینجا بگذار)
+  const firebaseConfig = {
+    apiKey: "AIzaSyAcwo8eXw5t6_o4YZH3sc5mz7npFFT8zpA",
+    authDomain: "nojshop-991ad.firebaseapp.com",
+    projectId: "nojshop-991ad",
+    storageBucket: "nojshop-991ad.appspot.com",
+    messagingSenderId: "929837240346",
+    appId: "1:929837240346:web:7be90bcaada4011e6ec1a3",
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  /* ====== تنظیمات ====== */
+  const ADMIN_PASS = "12251551";
+  const MERCHANT_ID = "MERCHANT_ID_HERE"; // <-- این را با MerchantID زرین پال خودت جایگزین کن
+
+  /* حالت اولیه */
+  let products = [];
+  let orders = [];
+  let currentProduct = null;
+
+  /* المان‌ها */
+  const $ = id => document.getElementById(id);
+
+  /* قالب اعداد */
+  function num(x){ return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function esc(s){ if(s==null) return ""; return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  /* --- نمایش محصولات از Firestore --- */
+  async function loadProducts(){
+    const q = query(collection(db, "products"), orderBy("created", "desc"));
+    const querySnapshot = await getDocs(q);
+    products = [];
+    querySnapshot.forEach(docSnap => {
+      const data = docSnap.data();
+      products.push({
+        id: docSnap.id,
+        title: data.title,
+        price: data.price,
+        image: data.image
+      });
+    });
+    renderProducts();
+    renderAdminProducts();
+  }
+
+  function renderProducts(){
+    const grid = $("productsGrid");
+    grid.innerHTML = "";
+    products.forEach(p=>{
+      const col = document.createElement("div");
+      col.className = "col-12 col-md-4";
+      col.innerHTML = `
+      <div class="card h-100 shadow-sm">
+        <img src="${esc(p.image)}" class="card-img-top product-img" alt="${esc(p.title)}" onerror="this.src='https://via.placeholder.com/800x600?text=No+Image'"/>
+        <div class="card-body text-center">
+          <h5 class="card-title">${esc(p.title)}</h5>
+          <p class="text-danger fw-bold">${num(p.price)} تومان</p>
+          <div class="d-flex justify-content-center gap-2">
+            <button class="btn btn-success btn-sm buy-btn" data-id="${p.id}">خرید</button>
+          </div>
+        </div>
+      </div>`;
+      grid.appendChild(col);
+    });
+    grid.querySelectorAll(".buy-btn").forEach(b=> b.addEventListener("click", e=> startOrder(e.currentTarget.dataset.id)));
+  }
+
+  /* --- شروع سفارش --- */
+  function startOrder(id){
+    currentProduct = products.find(x => x.id === id);
+    if(!currentProduct){ alert("محصول پیدا نشد"); return; }
+    $("orderProduct").value = currentProduct.title;
+    $("orderPrice").value = currentProduct.price;
+    $("orderQty").value = 1;
+    $("custName").value = "";
+    $("custPhone").value = "";
+    $("custAddress").value = "";
+    $("custPostal").value = "";
+    $("orderSection").classList.remove("hidden");
+    $("orderSection").scrollIntoView({behavior:"smooth"});
+  }
+
+  /* انصراف سفارش */
+  $("btnCancelOrder").addEventListener("click", ()=> $("orderSection").classList.add("hidden"));
+
+  /* --- ثبت سفارش --- */
+  $("orderForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    if(!currentProduct){ alert("محصول انتخاب نشده"); return; }
+    const qty = parseInt($("orderQty").value) || 0;
+    if(qty < 1){ alert("تعداد باید حداقل 1 باشد"); return; }
+    const name = $("custName").value.trim();
+    const phone = $("custPhone").value.trim();
+    const address = $("custAddress").value.trim();
+    const postal = $("custPostal").value.trim();
+    if(name.length < 3){ alert("نام باید حداقل ۳ حرف باشد"); return; }
+    if(!/^[0-9]{10,15}$/.test(phone)){ alert("شماره تماس معتبر نیست"); return; }
+    if(address.length < 5){ alert("آدرس کامل را وارد کنید"); return; }
+    if(!/^[0-9]{10}$/.test(postal)){ alert("کد پستی باید ۱۰ رقم باشد"); return; }
+
+    const total = currentProduct.price * qty;
+
+    // ذخیره سفارش در Firestore
+    try {
+      await addDoc(collection(db, "orders"), {
+        productId: currentProduct.id,
+        productTitle: currentProduct.title,
+        unitPrice: currentProduct.price,
+        qty,
+        total,
+        name,
+        phone,
+        address,
+        postal,
+        created: new Date().toISOString()
+      });
+      alert(`سفارش ثبت شد — جمع ${num(total)} تومان. به صفحه پرداخت هدایت می‌شوید.`);
+    } catch (err) {
+      alert("خطا در ثبت سفارش، دوباره تلاش کنید.");
+      console.error(err);
+      return;
+    }
+
+    // هدایت به درگاه زرین پال (لینک خودت رو بگذار)
+    const description = encodeURIComponent(`خرید ${qty}x ${currentProduct.title} — نوژشاپ`);
+    const paymentUrl = `https://www.zarinpal.com/pg/StartPay/${MERCHANT_ID}?amount=${total}&description=${description}`;
+    window.open(paymentUrl, "_blank");
+
+    $("orderSection").classList.add("hidden");
+    await loadOrders();
+  });
+
+  /* --- بارگذاری سفارشات --- */
+  async function loadOrders(){
+    const q = query(collection(db, "orders"), orderBy("created", "desc"));
+    const querySnapshot = await getDocs(q);
+    orders = [];
+    querySnapshot.forEach(docSnap=>{
+      const data = docSnap.data();
+      orders.push({
+        id: docSnap.id,
+        productId: data.productId,
+        productTitle: data.productTitle,
+        unitPrice: data.unitPrice,
+        qty: data.qty,
+        total: data.total,
+        name: data.name,
+        phone: data.phone,
+        address: data.address,
+        postal: data.postal,
+        created: data.created,
+      });
+    });
+    renderAdminOrders();
+  }
+
+  /* --- رندر سفارشات در پنل مدیریت --- */
+  function renderAdminOrders(){
+    const ul = $("adminOrders");
+    ul.innerHTML = "";
+    if(!orders.length){
+      ul.innerHTML = "<li class='list-group-item text-center'>سفارشی ثبت نشده</li>";
+      return;
+    }
+    orders.forEach(o=>{
+      const li = document.createElement("li");
+      li.className = "list-group-item";
+      li.innerHTML = `
+        <div><b>${esc(o.productTitle)}</b> — تعداد: ${o.qty} — مبلغ: ${num(o.total)} تومان</div>
+        <div class="small-muted">نام: ${esc(o.name)} — تلفن: ${esc(o.phone)}</div>
+        <div class="small-muted">آدرس: ${esc(o.address)} — کدپستی: ${esc(o.postal)}</div>
+        <div class="d-flex justify-content-end mt-2"><button class="btn btn-sm btn-danger del-order" data-id="${o.id}">حذف سفارش</button></div>`;
+      ul.appendChild(li);
+    });
+
+    ul.querySelectorAll(".
